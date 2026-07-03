@@ -1,10 +1,13 @@
 # Project Plan — Event Registration System
 
-**Stack:** Express.js · TypeScript · Zod · Prisma · PostgreSQL · Redis · Bull
+**Backend:** Express.js · TypeScript · Zod · Prisma · PostgreSQL · Redis · Bull  
+**Frontend:** React 18 · TypeScript · Vite · TanStack Query · React Router v6 · Tailwind CSS · Axios · Zod
 
 ---
 
 ## Spec Index
+
+### Backend
 
 | # | Spec | Phase | Duration | Dependencies |
 |---|------|-------|----------|-------------|
@@ -16,26 +19,42 @@
 | 005 | [Analytics & Reporting](./005-analytics.md) | 4 — Analytics | 3 days | 001, 002, 003 |
 | 006 | [Admin Features](./006-admin.md) | 5 — Admin, Polish & Deployment | 2 days | 001, 004 |
 
+### Frontend
+
+| # | Spec | Phase | Duration | Dependencies |
+|---|------|-------|----------|-------------|
+| 007 | [Frontend Project Setup](./007-frontend-setup.md) | F1 — Foundation | 1 day | None |
+| 008 | [API Layer & Types](./008-api-layer.md) | F1 — Foundation | 1 day | 007 |
+| 009 | [UI Components Library](./009-ui-components.md) | F1 — Foundation | 2 days | 007 |
+| 010 | [Authentication UI](./010-auth-ui.md) | F2 — Auth | 2 days | 007, 008, 009 |
+| 011 | [Public Pages](./011-public-pages.md) | F3 — Public Pages | 2 days | 008, 009, 010 |
+| 012 | [User Dashboard](./012-user-dashboard.md) | F4 — User Pages | 2 days | 008, 009, 010, 011 |
+| 013 | [Organizer Pages](./013-organizer-pages.md) | F5 — Organizer Pages | 3 days | 008, 009, 010, 011 |
+| 014 | [Admin Pages](./014-admin-pages.md) | F6 — Admin Pages | 2 days | 008, 009, 010, 011, 013 |
+
 ---
 
 ## Timeline
 
 ```
-Week 1-2  │ Phase 1: Foundation          │ Spec 000, 001
-Week 3-4  │ Phase 2: Core Features       │ Spec 002, 003
-Week 5    │ Phase 3: Email System        │ Spec 004
-Week 6    │ Phase 4: Analytics           │ Spec 005
-Week 7-8  │ Phase 5: Admin & Deployment  │ Spec 006
+Week 1-2  │ Phase 1: Foundation (Backend)     │ Spec 000, 001
+Week 3-4  │ Phase 2: Core Features            │ Spec 002, 003
+Week 5    │ Phase 3: Email System             │ Spec 004
+Week 6    │ Phase 4: Analytics                │ Spec 005
+Week 7    │ Phase F1: Frontend Foundation      │ Spec 007, 008, 009
+Week 8    │ Phase F2-F3: Auth + Public Pages   │ Spec 010, 011
+Week 9    │ Phase F4-F5: User + Organizer      │ Spec 012, 013
+Week 10   │ Phase F6 + Polish + Deployment     │ Spec 014, 006
 ```
 
-**Total:** 8 weeks
+**Total:** 10 weeks
 
 ---
 
 ## Dependency Graph
 
 ```
-000 (Setup)
+000 (Backend Setup)
  └── 001 (Auth)
       ├── 002 (Events)
       │    └── 003 (Registration)
@@ -43,79 +62,81 @@ Week 7-8  │ Phase 5: Admin & Deployment  │ Spec 006
       │         │    └── 006 (Admin)
       │         └── 005 (Analytics)
       └── 006 (Admin)
+
+007 (Frontend Setup)
+ └── 008 (API Layer)
+ └── 009 (UI Components)
+      └── 010 (Auth UI)
+           ├── 011 (Public Pages)
+           │    ├── 012 (User Dashboard)
+           │    └── 013 (Organizer Pages)
+           │         └── 014 (Admin Pages)
+           └── ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘
 ```
 
 ---
 
 ## File Creation Order (Per Spec)
 
-### Spec 000 — Setup (no particular order)
-- `src/index.ts`, `src/app.ts`
-- `src/config/env.ts`, `src/config/database.ts`, `src/config/queue.ts`
-- `src/middleware/errorHandler.ts`, `src/middleware/rateLimiter.ts`
-- `src/utils/errors.ts`
-- `tests/helpers/setup.ts`, `tests/helpers/factories.ts`
-- `prisma/schema.prisma`
+### Spec 007 — Frontend Setup
+- `vite.config.ts`, `tsconfig.json`, `.env`
+- `src/main.tsx`, `src/App.tsx`, `src/index.css`
+- `src/routes/index.tsx`, `src/routes/ProtectedRoute.tsx` (placeholder)
+- `src/components/layout/AppLayout.tsx`, `Header.tsx`, `Footer.tsx`
+- `src/utils/cn.ts`, `formatDate.ts`, `constants.ts`
 
-### Spec 001 — Auth
-- `src/schemas/auth.schema.ts`
-- `src/utils/jwt.ts`, `src/utils/password.ts`
-- `src/middleware/authenticate.ts`, `src/middleware/authorize.ts`
-- `src/repositories/user.repository.ts`
-- `src/services/auth.service.ts`, `src/services/user.service.ts`
-- `src/controllers/auth.controller.ts`, `src/controllers/user.controller.ts`
-- `src/routes/auth.routes.ts`, `src/routes/user.routes.ts`
+### Spec 008 — API Layer
+- `src/api/client.ts`
 - `src/types/index.ts`
+- `src/schemas/auth.schema.ts`, `event.schema.ts`, `registration.schema.ts`
+- `src/api/auth.ts`, `events.ts`, `registrations.ts`, `notifications.ts`, `analytics.ts`
 
-### Spec 002 — Events
-- `src/schemas/event.schema.ts`
-- `src/repositories/event.repository.ts`
-- `src/services/event.service.ts`
-- `src/controllers/event.controller.ts`
-- `src/routes/event.routes.ts`
+### Spec 009 — UI Components
+- `src/components/ui/Button.tsx`, `Input.tsx`, `Card.tsx`, `Badge.tsx`
+- `src/components/ui/Modal.tsx`, `Table.tsx`, `Pagination.tsx`, `Tabs.tsx`
+- `src/components/ui/Spinner.tsx`, `EmptyState.tsx`
 
-### Spec 003 — Registration
-- `src/schemas/registration.schema.ts`
-- `src/repositories/registration.repository.ts`
-- `src/services/registration.service.ts`
-- `src/controllers/registration.controller.ts`
-- `src/routes/registration.routes.ts`
+### Spec 010 — Auth UI
+- `src/contexts/AuthContext.tsx`
+- `src/hooks/useAuth.ts`
+- `src/routes/ProtectedRoute.tsx` (full impl)
+- `src/components/auth/AuthForm.tsx`
+- `src/pages/public/LoginPage.tsx`, `RegisterPage.tsx`
 
-### Spec 004 — Email
-- `src/schemas/notification.schema.ts`
-- `src/services/email.service.ts`, `src/services/notification.service.ts`
-- `src/repositories/notification.repository.ts`
-- `src/controllers/notification.controller.ts`
-- `src/routes/notification.routes.ts`
-- `src/jobs/email.worker.ts`
-- `prisma/seed.ts`
+### Spec 011 — Public Pages
+- `src/hooks/useEvents.ts`
+- `src/components/events/EventCard.tsx`, `EventFilters.tsx`
+- `src/pages/public/LandingPage.tsx`, `EventDetailPage.tsx`
+- `src/pages/public/NotFoundPage.tsx`
 
-### Spec 005 — Analytics
-- `src/schemas/analytics.schema.ts`
-- `src/repositories/analytics.repository.ts`
-- `src/services/analytics.service.ts`
-- `src/controllers/analytics.controller.ts`
-- `src/routes/analytics.routes.ts`
-- `src/jobs/report.worker.ts`
-- `src/utils/pdf.ts`
+### Spec 012 — User Dashboard
+- `src/hooks/useRegistrations.ts`, `useNotifications.ts`
+- `src/pages/user/DashboardPage.tsx`, `ProfilePage.tsx`, `NotificationsPage.tsx`
 
-### Spec 006 — Admin
-- `src/routes/admin.routes.ts`
-- Update `prisma/seed.ts` (add admin user + templates)
+### Spec 013 — Organizer Pages
+- `src/hooks/useAnalytics.ts`
+- `src/components/events/EventForm.tsx`
+- `src/components/analytics/DashboardSummary.tsx`, `RegistrationTrendsChart.tsx`
+- `src/pages/organizer/MyEventsPage.tsx`, `CreateEventPage.tsx`, `EditEventPage.tsx`
+- `src/pages/organizer/EventAnalyticsPage.tsx`, `EventRegistrationsPage.tsx`
+
+### Spec 014 — Admin Pages
+- `src/pages/admin/SystemAnalyticsPage.tsx`
+- `src/pages/admin/EmailTemplatesPage.tsx`
 
 ---
 
 ## How to Use These Specs
 
-1. Start with **Spec 000** — get the project running first
-2. Follow the dependency order in the table above
-3. Each spec contains:
+1. **Backend first** — complete Spec 000 → 006 before starting frontend
+2. **Or parallel** — Spec 007, 008, 009 can start once backend contracts are clear
+3. **Each spec contains:**
    - **Objective** — what you're building
    - **Tasks** — step-by-step implementation
-   - **API endpoints** — full request/response format
-   - **Zod schemas** — validation rules
-   - **Business logic** — service layer pseudocode
+   - **Component tree** — visual hierarchy
+   - **Data flow** — hooks, queries, mutations
+   - **States** — loading, empty, error, edge cases
    - **Files to create** — checklist
    - **Acceptance criteria** — what to verify
-4. Run tests after each spec before moving to the next
-5. Use `pnpm dev` during development, `pnpm test` to verify
+4. Run `npm run typecheck` after each spec
+5. Use `npm run dev` during development

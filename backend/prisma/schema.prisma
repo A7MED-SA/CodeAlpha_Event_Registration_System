@@ -1,0 +1,123 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ATTENDEE
+  ORGANIZER
+  ADMIN
+}
+
+enum RegistrationStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+enum NotificationStatus {
+  QUEUED
+  SENT
+  FAILED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(ATTENDEE)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  events        Event[]
+  registrations Registration[]
+  notifications EmailNotification[]
+  reports       AnalyticsReport[]
+}
+
+model Event {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  date        DateTime
+  location    String
+  capacity    Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  organizerId   String
+  organizer     User              @relation(fields: [organizerId], references: [id])
+  registrations Registration[]
+  notifications EmailNotification[]
+  reports       AnalyticsReport[]
+
+  @@index([organizerId])
+  @@index([date])
+  @@index([title])
+}
+
+model Registration {
+  id        String             @id @default(uuid())
+  status    RegistrationStatus @default(CONFIRMED)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  userId  String
+  eventId String
+  user    User  @relation(fields: [userId], references: [id])
+  event   Event @relation(fields: [eventId], references: [id])
+
+  @@unique([userId, eventId])
+  @@index([userId])
+  @@index([eventId])
+  @@index([status])
+}
+
+model EmailNotification {
+  id        String             @id @default(uuid())
+  subject   String
+  body      String
+  status    NotificationStatus @default(QUEUED)
+  sentAt    DateTime?
+  createdAt DateTime           @default(now())
+
+  userId  String
+  eventId String?
+  user    User   @relation(fields: [userId], references: [id])
+  event   Event? @relation(fields: [eventId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model EmailTemplate {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  subject   String
+  body      String
+  variables String[]
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+}
+
+model AnalyticsReport {
+  id           String   @id @default(uuid())
+  reportType   String
+  format       String
+  dataSnapshot Json     @default("{}")
+  fileUrl      String?
+  generatedAt  DateTime @default(now())
+
+  eventId       String
+  generatedById String
+  event         Event @relation(fields: [eventId], references: [id])
+  generatedBy   User  @relation(fields: [generatedById], references: [id])
+
+  @@index([eventId])
+  @@index([generatedById])
+}
